@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="hr">
 <head>
 <meta charset="UTF-8">
@@ -302,6 +302,7 @@ Ne izmišljaj podatke; ako je nešto netočno, jasno to označi.</pre>
 <pre>Procijeni djeluje li priloženi rad generiran umjetnom inteligencijom. Istakni rečenice koje zvuče neprirodno za srednjoškolca i ukratko obrazloži zašto.</pre>
       </div>
       <div class="warn">Anonimizirajte rad (fizički uklonite osobne podatke) i provedite ljudsku reviziju prijedloga ocjene.</div>
+      <p class="note-en" style="margin-top:10px;">Za redovito ocjenjivanje postavite <b>projekt</b> (ChatGPT ili Claude) u koji jednom unesete rubriku i kurikul, a radove uploadate kao datoteke — pogledajte karticu <a href="#projekt-link" style="color:var(--teal-d); font-weight:700; text-decoration:underline; text-underline-offset:3px;">Projekti — trajni asistent ↓</a></p>
     </div>
 
     <!-- Test -->
@@ -434,29 +435,52 @@ Teme poredaj logično, od osnovnih prema složenijima.</pre>
     </div>
 
     <!-- Projekt -->
-    <div class="card">
+    <div class="card" id="projekt-link">
       <div class="item-title">
         <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
-        <h3>ChatGPT projekt — trajni asistent</h3>
+        <h3>Projekti — trajni asistent (ChatGPT · Claude)</h3>
       </div>
       <div class="meta">
-        <div class="row"><span class="lbl">Što je</span><span class="val">Radni prostor u kojem AI pamti vaša pravila i priložene dokumente.</span></div>
-        <div class="row"><span class="lbl">Čemu služi</span><span class="val">Dosljedni rezultati bez ponovnog objašnjavanja pravila pri svakom upitu.</span></div>
-        <div class="row"><span class="lbl">Alat</span><span class="val"><span class="tag">ChatGPT</span> &nbsp;(Projekti)</span></div>
+        <div class="row"><span class="lbl">Što je</span><span class="val">Radni prostor u kojem AI pamti vaša pravila, rubriku i priložene dokumente — uključujući učeničke radove kao datoteke.</span></div>
+        <div class="row"><span class="lbl">Čemu služi</span><span class="val">Rubrika jednom upisana u upute projekta, radovi se uploaju kao PDF, AI ocjenjuje prema istim pravilima svaki put — bez ponovnog objašnjavanja kriterija.</span></div>
+        <div class="row"><span class="lbl">Alat</span><span class="val"><span class="tag">ChatGPT</span> &nbsp;<span class="tag">Claude</span> &nbsp;(Projekti — obje platforme imaju isti koncept)</span></div>
+      </div>
+      <p class="note-en">U upute projekta zalijepite prompt ispod. U datoteke projekta dodajte rubriku (PDF ili Word) i kurikul. Za svako ocjenjivanje otvorite novi razgovor unutar projekta, priložite anonimizirani rad i napišite samo <code>OCIJENI</code>.</p>
+
+      <div style="display:flex; gap:8px; margin:14px 0 12px; flex-wrap:wrap;">
+        <div style="flex:1; min-width:190px; background:var(--mintl); border:1px solid #CDE7E2; border-radius:8px; padding:9px 13px;">
+          <strong style="font-size:13px; color:var(--navy);">ChatGPT</strong><br>
+          <span style="font-family:'Consolas',monospace; font-size:11.5px; color:var(--teal-d);">New project &rarr; Instructions</span>
+        </div>
+        <div style="flex:1; min-width:190px; background:var(--mintl); border:1px solid #CDE7E2; border-radius:8px; padding:9px 13px;">
+          <strong style="font-size:13px; color:var(--navy);">Claude</strong><br>
+          <span style="font-family:'Consolas',monospace; font-size:11.5px; color:var(--teal-d);">claude.ai/projects &rarr; New project &rarr; Project instructions</span>
+        </div>
       </div>
       <div class="prompt">
         <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
-<pre>Ovo je projekt „Asistent za nastavu strojarstva“.
+<pre>Ovo je projekt "Asistent za nastavu strojarstva".
 Ja sam nastavnik strojarske grupe predmeta u srednjoj školi.
 
+Rubrika ocjenjivanja pisanih radova (ukupno 15 bodova):
+- Tehnička točnost terminologije: 1-5 bodova
+- Jasnoća opisanog postupka: 1-5 bodova
+- Prisutnost mjera zaštite na radu: 1-5 bodova
+Tablica ocjena: 13-15 = odličan (5), 10-12 = vrlo dobar (4), 7-9 = dobar (3), 4-6 = dovoljan (2), 0-3 = nedovoljan (1)
+
+Ako projekt sadrži datoteke (rubrika, kurikul), uvijek ih koristi kao referentni okvir.
+
 Pravila:
-- jezik je hrvatski, ton stručan ali primjeren učenicima
+- jezik je uvijek hrvatski, ton stručan ali primjeren dobi učenika
 - pridržavaj se priložene rubrike i kurikula
+- kad ocjenjuješ rad, za svaki kriterij navedi bodove, kratko obrazloženje i citat dijela u kojem je učenik pogrijestio ili bio nejasan
 - kad sastavljaš test, uvijek dodaj rješenja i bodovanje
 - nikada ne tražiš ni ne navodiš osobne podatke učenika
+- na kraju ocjenjivanja uvijek dodaj kratak, poticajan komentar primjeren učeniku
 
-Kad napišem „TEST: [tema]“ složi provjeru prema mojim pravilima.
-Kad napišem „PRIPREMA: [tema]“ složi pripremu za sat od 45 minuta.</pre>
+Kad napišem "OCIJENI" - ocijeni priloženi anonimizirani rad prema rubrici.
+Kad napišem "TEST: [tema]" - složi provjeru prema mojim pravilima.
+Kad napišem "PRIPREMA: [tema]" - složi pripremu za sat od 45 minuta.</pre>
       </div>
     </div>
 
