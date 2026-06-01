@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI u nastavi — materijali i promptovi</title>
+<style>
+  :root{
+    --teal:#0E7C86; --teal-d:#0B616A; --mint:#23A89B; --navy:#0E2A3B;
+    --ink:#16303D; --muted:#5B7280; --card:#F1F6F7; --mintl:#EAF6F4;
+    --line:#D6E2E5; --bg:#F6FAFB; --white:#FFFFFF; --warn-bg:#FBEEEC; --warn-line:#E5B5AE; --warn-ink:#9B2D1F;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",Calibri,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.55; font-size:17px;
+  }
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif; color:var(--ink); margin:0;}
+  a{color:var(--teal-d);}
+  code,pre,.mono{font-family:"Consolas","SFMono-Regular",Menlo,monospace;}
+
+  /* header */
+  header.top{
+    position:sticky; top:0; z-index:50; background:rgba(255,255,255,.95);
+    backdrop-filter:saturate(140%) blur(6px); border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:920px; margin:0 auto; padding:14px 22px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:Georgia,serif; font-weight:bold; font-size:18px; color:var(--navy);}
+  .brand .dot{width:30px; height:30px; border-radius:50%; background:var(--teal); display:flex; align-items:center; justify-content:center; color:#fff; flex:none;}
+  nav.chips{display:flex; gap:8px; flex-wrap:wrap; margin-left:auto;}
+  nav.chips a{
+    text-decoration:none; font-size:13.5px; font-weight:600; color:var(--teal-d);
+    background:var(--mintl); padding:6px 12px; border-radius:999px; border:1px solid var(--line); white-space:nowrap;
+  }
+  nav.chips a:hover{background:var(--teal); color:#fff; border-color:var(--teal);}
+  nav.chips a.notion-chip{background:#1a1a2e; color:#fff; border-color:#1a1a2e; font-weight:700;}
+  nav.chips a.notion-chip:hover{background:#0f0f1a; border-color:#0f0f1a;}
+
+  /* notion banner */
+  .notion-banner{
+    background:linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);
+    border-bottom:3px solid var(--teal); padding:22px 0;
+  }
+  .notion-banner-in{display:flex; align-items:center; gap:20px; flex-wrap:wrap;}
+  .notion-banner-icon{
+    width:52px; height:52px; border-radius:12px; background:rgba(255,255,255,.12);
+    display:flex; align-items:center; justify-content:center; flex:none;
+    border:1px solid rgba(255,255,255,.2);
+  }
+  .notion-banner-text{flex:1; min-width:200px;}
+  .notion-banner-text .notion-kicker{font-size:11.5px; letter-spacing:2px; font-weight:700; color:var(--mint); text-transform:uppercase; font-family:"Consolas",monospace;}
+  .notion-banner-text h2{font-size:20px; color:#fff; margin:3px 0 4px; font-family:Georgia,serif;}
+  .notion-banner-text p{margin:0; font-size:14.5px; color:rgba(255,255,255,.72);}
+  .notion-cta{
+    display:inline-flex; align-items:center; gap:9px; flex:none;
+    background:var(--teal); color:#fff; text-decoration:none;
+    padding:13px 22px; border-radius:10px; font-weight:700; font-size:15px;
+    box-shadow:0 4px 16px rgba(14,124,134,.45); transition:background .15s, transform .1s;
+    white-space:nowrap;
+  }
+  .notion-cta:hover{background:var(--teal-d); transform:translateY(-1px); color:#fff;}
+  .notion-cta svg{width:18px; height:18px; flex:none;}
+
+  .wrap{max-width:920px; margin:0 auto; padding:0 22px;}
+
+  /* hero */
+  .hero{
+    background:linear-gradient(135deg,#EAF6F4 0%, #F6FAFB 70%);
+    border-bottom:1px solid var(--line); padding:46px 0 40px;
+  }
+  .kicker{font-family:"Consolas",monospace; font-size:13px; letter-spacing:2px; font-weight:700; color:var(--teal); text-transform:uppercase;}
+  .hero h1{font-size:40px; line-height:1.12; margin:10px 0 12px; color:var(--navy);}
+  .hero p.lead{font-size:18px; color:var(--muted); max-width:680px; margin:0;}
+
+  /* sections */
+  section{padding:38px 0;}
+  .sec-head{display:flex; align-items:center; gap:14px; margin-bottom:6px;}
+  .sec-head .ic{
+    width:44px; height:44px; border-radius:50%; background:var(--teal); color:#fff;
+    display:flex; align-items:center; justify-content:center; flex:none;
+    box-shadow:0 4px 12px rgba(14,42,59,.18);
+  }
+  .sec-head h2{font-size:27px; color:var(--navy);}
+  .sec-sub{color:var(--muted); margin:2px 0 22px; font-size:16px;}
+
+  /* generic card */
+  .card{
+    background:var(--white); border:1px solid var(--line); border-radius:14px;
+    padding:22px 24px; box-shadow:0 6px 18px rgba(14,42,59,.05); margin-bottom:18px;
+  }
+  .card.tint{background:var(--mintl); border-color:#CDE7E2;}
+
+  /* meta lines (Što je / Čemu služi) */
+  .meta{margin:0 0 14px;}
+  .meta .row{display:flex; gap:10px; margin:3px 0; font-size:15.5px;}
+  .meta .lbl{flex:none; width:108px; font-weight:700; color:var(--teal-d);}
+  .meta .val{color:var(--ink);}
+
+  .item-title{display:flex; align-items:center; gap:12px; margin-bottom:12px;}
+  .item-title .pic{
+    width:36px;height:36px;border-radius:9px;background:var(--mintl);color:var(--teal-d);
+    display:flex;align-items:center;justify-content:center;flex:none;border:1px solid #CDE7E2;
+  }
+  .item-title h3{font-size:20px; color:var(--navy);}
+  .tag{display:inline-block; font-family:"Consolas",monospace; font-size:12px; font-weight:700;
+       color:var(--teal-d); background:var(--mintl); border:1px solid #CDE7E2; padding:2px 9px; border-radius:6px;}
+
+  /* prompt block */
+  .prompt{position:relative; margin:12px 0 4px;}
+  .prompt pre{
+    margin:0; background:#FBFDFD; border:1px solid var(--line); border-left:5px solid var(--teal);
+    border-radius:10px; padding:18px 18px 18px 20px; padding-right:120px;
+    color:var(--ink); font-size:14.5px; line-height:1.6; white-space:pre-wrap; word-wrap:break-word;
+    overflow-x:auto;
+  }
+  .prompt .copy{
+    position:absolute; top:12px; right:12px; cursor:pointer;
+    background:var(--teal); color:#fff; border:none; border-radius:8px;
+    font-family:"Segoe UI",sans-serif; font-size:13px; font-weight:700; padding:8px 14px;
+    display:flex; align-items:center; gap:7px; box-shadow:0 2px 6px rgba(14,42,59,.18); transition:background .15s;
+  }
+  .prompt .copy:hover{background:var(--teal-d);}
+  .prompt .copy.done{background:var(--mint);}
+  .prompt .copy svg{width:15px;height:15px;}
+
+  .note-en{font-size:13.5px; color:var(--muted); margin:6px 0 0;}
+
+  /* RTFC grid */
+  .grid4{display:grid; grid-template-columns:repeat(4,1fr); gap:14px;}
+  .rtfc{background:var(--white); border:1px solid var(--line); border-radius:12px; padding:16px; text-align:center; box-shadow:0 4px 12px rgba(14,42,59,.05);}
+  .rtfc .big{font-family:Georgia,serif; font-size:38px; font-weight:bold; color:var(--teal); line-height:1;}
+  .rtfc .nm{font-family:Georgia,serif; font-weight:bold; color:var(--ink); margin:6px 0 3px;}
+  .rtfc .ds{font-size:13px; color:var(--muted);}
+
+  /* tools table */
+  table.tools{width:100%; border-collapse:collapse; overflow:hidden; border-radius:12px; box-shadow:0 6px 18px rgba(14,42,59,.05);}
+  table.tools th{background:var(--navy); color:#fff; text-align:left; padding:12px 14px; font-size:14px; font-family:"Segoe UI",sans-serif;}
+  table.tools td{padding:11px 14px; border-bottom:1px solid var(--line); font-size:15px; background:#fff; vertical-align:top;}
+  table.tools tr:nth-child(even) td{background:#F8FBFC;}
+  table.tools td.t{font-weight:700; color:var(--teal-d); white-space:nowrap;}
+
+  /* warn box */
+  .warn{background:var(--warn-bg); border:1px solid var(--warn-line); color:var(--warn-ink);
+        border-radius:10px; padding:12px 16px; font-size:14.5px; font-weight:600; margin-top:14px;}
+
+  /* security list */
+  ul.sec-list{list-style:none; padding:0; margin:0;}
+  ul.sec-list li{position:relative; padding:8px 0 8px 30px; border-bottom:1px solid var(--line); font-size:15.5px;}
+  ul.sec-list li:last-child{border-bottom:none;}
+  ul.sec-list li::before{content:""; position:absolute; left:4px; top:15px; width:10px; height:10px; border-radius:50%; background:var(--teal);}
+  ul.sec-list li b{color:var(--navy);}
+
+  footer{background:var(--navy); color:#CFE6E2; padding:30px 0; margin-top:20px; font-size:14px;}
+  footer .wrap{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:center;}
+  footer b{color:#fff;}
+
+  /* reveal */
+  .reveal{opacity:0; transform:translateY(14px); animation:rise .6s ease forwards;}
+  @keyframes rise{to{opacity:1; transform:none;}}
+
+  @media(max-width:720px){
+    body{font-size:16px;}
+    .hero h1{font-size:30px;}
+    .grid4{grid-template-columns:repeat(2,1fr);}
+    nav.chips{display:none;}
+    .meta .lbl{width:92px;}
+    .prompt pre{padding-right:18px;}
+    .prompt .copy{position:static; margin:0 0 10px; display:inline-flex;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="dot">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+    </span> AI u nastavi</div>
+    <nav class="chips">
+      <a href="#osnove">Osnove</a>
+      <a href="#alati">Alati</a>
+      <a href="#promptovi">Promptovi</a>
+      <a href="#napredno">Napredne tehnike</a>
+      <a href="#sigurnost">Sigurnost</a>
+      <a href="https://glamorous-avocado-32a.notion.site/2e1d1ade2cee80a29695ef203e1277ab?v=2e1d1ade2cee80508871000cef9831ac" target="_blank" rel="noopener" class="notion-chip">+ Dodatni promptovi</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap reveal">
+    <div class="kicker">Materijali s radionice · strojarstvo, brodogradnja i metalurgija</div>
+    <h1>Umjetna inteligencija u nastavi</h1>
+    <p class="lead">Pregled ključnih pojmova, alata i provjerenih promptova s radionice. Svaki prompt ima gumb <b>Kopiraj</b> — zalijepite ga u odabrani alat, dopunite svojom temom i prilagodite rezultat.</p>
+  </div>
+</div>
+
+<!-- ===================== NOTION BANNER ===================== -->
+<div class="notion-banner">
+  <div class="wrap">
+    <div class="notion-banner-in">
+      <div class="notion-banner-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="8" y1="9" x2="8" y2="9"/></svg>
+      </div>
+      <div class="notion-banner-text">
+        <div class="notion-kicker">Baza znanja · Notion</div>
+        <h2>Dodatni promptovi i resursi</h2>
+        <p>Proširena zbirka promptova, primjera i materijala — otvorite Notion stranicu za cijelu kolekciju.</p>
+      </div>
+      <a href="https://glamorous-avocado-32a.notion.site/2e1d1ade2cee80a29695ef203e1277ab?v=2e1d1ade2cee80508871000cef9831ac" target="_blank" rel="noopener" class="notion-cta">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Otvori Notion
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== OSNOVE ===================== -->
+<section id="osnove">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+      <h2>Osnove</h2>
+    </div>
+    <p class="sec-sub">Kako alati funkcioniraju i kako sastaviti dobar upit.</p>
+
+    <div class="card">
+      <h3 style="font-size:19px; margin-bottom:8px;">Kako AI „razmišlja“</h3>
+      <p style="margin:0; color:var(--ink);">Veliki jezični modeli prepoznaju obrasce u golemim količinama teksta i grade odgovor riječ po riječ, biranjem najvjerojatnije sljedeće riječi. Zbog toga ponekad <b>„haluciniraju“</b> — uvjerljivo navedu netočan podatak ili nepostojeću normu. Rezultate, a osobito proračune i podatke iz normi, uvijek treba provjeriti.</p>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:19px; margin-bottom:4px;">RTFC — recept za dobar prompt</h3>
+      <p class="sec-sub" style="margin:0 0 16px;">Što više sastojaka navedete, to je odgovor precizniji.</p>
+      <div class="grid4">
+        <div class="rtfc"><div class="big">R</div><div class="nm">Rola</div><div class="ds">tko je AI</div></div>
+        <div class="rtfc"><div class="big">T</div><div class="nm">Task</div><div class="ds">što treba napraviti</div></div>
+        <div class="rtfc"><div class="big">F</div><div class="nm">Format</div><div class="ds">kako vraća rezultat</div></div>
+        <div class="rtfc"><div class="big">C</div><div class="nm">Kontekst</div><div class="ds">razred, grupa, podaci</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ALATI ===================== -->
+<section id="alati" style="background:var(--mintl); border-top:1px solid #CDE7E2; border-bottom:1px solid #CDE7E2;">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+      <h2>Koji alat za koji zadatak</h2>
+    </div>
+    <p class="sec-sub">Odaberite alat prema namjeni umjesto da jedan koristite za sve.</p>
+    <table class="tools">
+      <tr><th style="width:150px;">Alat</th><th>Najbolji za</th></tr>
+      <tr><td class="t">ChatGPT</td><td>Pisanje, ideje, testovi, pripreme i projekti koji pamte vaša pravila.</td></tr>
+      <tr><td class="t">Claude</td><td>Analiza dugih dokumenata i koda: ocjenjivanje radova, čitanje PDF-ova, pregled G-koda.</td></tr>
+      <tr><td class="t">MagicSchool / Eduaide</td><td>Gotovi alati za nastavnike (kviz, rubrika, prilagodba teksta) — bez pisanja promptova.</td></tr>
+      <tr><td class="t">Copilot / Ideogram</td><td>Besplatno generiranje slika s čitljivim oznakama (tehnički crteži).</td></tr>
+      <tr><td class="t">Perplexity</td><td>Provjera činjenica i istraživanje uz navedene izvore.</td></tr>
+      <tr><td class="t">Claude Code</td><td>Automatizacija u terminalu: skupna analiza datoteka, izrada testova, osvrti u datoteku.</td></tr>
+    </table>
+    <div class="card tint" style="margin-top:18px;">
+      <strong>Pristup:</strong> ChatGPT, Claude, Gemini, Perplexity, Copilot i Ideogram imaju besplatne verzije dostatne za sve niže navedeno. Claude Code dolazi uz plaćenu Claude pretplatu (Pro od ~20 USD/mj) ili API; isti se rezultati besplatno postižu na <span class="mono">claude.ai</span> uz nekoliko klikova više.
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROMPTOVI ===================== -->
+<section id="promptovi">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+      <h2>Promptovi</h2>
+    </div>
+    <p class="sec-sub">Kopirajte, dopunite svojom temom i razredom te prilagodite rezultat. Za proširenu zbirku pogledajte <a href="https://glamorous-avocado-32a.notion.site/2e1d1ade2cee80a29695ef203e1277ab?v=2e1d1ade2cee80508871000cef9831ac" target="_blank" rel="noopener" style="font-weight:700; color:var(--teal-d);">dodatne promptove na Notionu →</a></p>
+
+    <!-- Ocjenjivanje -->
+    <div class="card">
+      <div class="item-title">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+        <h3>Ocjenjivanje učeničkih radova</h3>
+      </div>
+      <div class="meta">
+        <div class="row"><span class="lbl">Što je</span><span class="val">Recenzija učeničkog rada prema zadanim kriterijima.</span></div>
+        <div class="row"><span class="lbl">Čemu služi</span><span class="val">Brza i dosljedna prva recenzija s bodovima i komentarom; konačnu ocjenu donosi nastavnik.</span></div>
+        <div class="row"><span class="lbl">Alat</span><span class="val"><span class="tag">Claude</span> &nbsp;<span class="tag">ChatGPT</span> &nbsp;(učitajte PDF rada)</span></div>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>U privitku je učenički rad (anonimizirano). Ocijeni ga prema sljedećim kriterijima:
+- Tehnička točnost terminologije (najviše 5 bodova)
+- Jasnoća opisanog postupka (najviše 5 bodova)
+- Prisutnost mjera zaštite na radu (najviše 5 bodova)
+
+Za svaki kriterij navedi bodove i kratko obrazloženje, uz citat dijela teksta u kojem je učenik pogriješio ili bio nejasan. Na kraju daj ukupan broj bodova, prijedlog ocjene i kratak, poticajan komentar primjeren učeniku.
+Ne izmišljaj podatke; ako je nešto netočno, jasno to označi.</pre>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Procijeni djeluje li priloženi rad generiran umjetnom inteligencijom. Istakni rečenice koje zvuče neprirodno za srednjoškolca i ukratko obrazloži zašto.</pre>
+      </div>
+      <div class="warn">Anonimizirajte rad (fizički uklonite osobne podatke) i provedite ljudsku reviziju prijedloga ocjene.</div>
+    </div>
+
+    <!-- Test -->
+    <div class="card">
+      <div class="item-title">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></span>
+        <h3>Test s više grupa (A / B / C)</h3>
+      </div>
+      <div class="meta">
+        <div class="row"><span class="lbl">Što je</span><span class="val">Tri ekvivalentne grupe pitanja iste težine, s rješenjima i bodovanjem.</span></div>
+        <div class="row"><span class="lbl">Čemu služi</span><span class="val">Sprječavanje prepisivanja i ušteda vremena pri sastavljanju provjera.</span></div>
+        <div class="row"><span class="lbl">Alat</span><span class="val"><span class="tag">ChatGPT</span> &nbsp;<span class="tag">Claude</span></span></div>
+      </div>
+
+      <!-- Verzija 1 — HTML -->
+      <div style="display:flex; align-items:center; gap:10px; margin:4px 0 10px;">
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+        <span style="font-size:12px; font-weight:700; color:var(--teal-d); white-space:nowrap; font-family:'Consolas',monospace; letter-spacing:1px; background:var(--mintl); padding:3px 10px; border-radius:20px; border:1px solid #CDE7E2;">VERZIJA 1 — HTML → PDF</span>
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Ti si nastavnik strojarstva koji sastavlja pisanu provjeru znanja.
+Temu i razred upisujem ja.
+Napravi tri ekvivalentne grupe (A, B, C) — iste težine i istog rasporeda tipova zadataka, ali različitog sadržaja:
+
+- 4 zadatka višestrukog izbora (1 bod)
+- 3 zadatka kratkog odgovora (2 boda)
+- 1 zadatak s kratkim proračunom (4 boda)
+
+Za svaku grupu dodaj zaseban list s rješenjima i bodovanjem. Ukupno 16 bodova po grupi. Na kraju priloži tablicu pretvorbe bodova u ocjene.
+
+Format: isporuči kao jedan HTML dokument koji ću kasnije preko preglednika (Ctrl+P → Spremi kao PDF) prebaciti u PDF. Uključi @media print stilove s točnim prijelomima stranica tako da svaka grupa i svaki list s rješenjima počinje na novoj stranici (page-break-before).
+
+Print-zahtjevi (obavezno): crno-bijelo, bez ikakvih obojenih ili crnih/tamnih pozadina (nemam printer u boji i štedim toner). Pozadina bijela, tekst crn. Razlikovanje elemenata postigni okvirima, podebljanjem i razmacima, a ne bojom ni sjenčanjem. Ostavi prazne linije/prostor za upisivanje odgovora. A4 format, čitljiva veličina fonta.</pre>
+      </div>
+
+      <!-- Verzija 2 — Word -->
+      <div style="display:flex; align-items:center; gap:10px; margin:14px 0 10px;">
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+        <span style="font-size:12px; font-weight:700; color:var(--teal-d); white-space:nowrap; font-family:'Consolas',monospace; letter-spacing:1px; background:var(--mintl); padding:3px 10px; border-radius:20px; border:1px solid #CDE7E2;">VERZIJA 2 — Word (DOCX)</span>
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Ti si nastavnik strojarstva koji sastavlja pisanu provjeru znanja.
+Temu i razred upisujem ja.
+Napravi tri ekvivalentne grupe (A, B, C) — iste težine i istog rasporeda tipova zadataka, ali različitog sadržaja:
+
+- 4 zadatka višestrukog izbora (1 bod)
+- 3 zadatka kratkog odgovora (2 boda)
+- 1 zadatak s kratkim proračunom (4 boda)
+
+Za svaku grupu dodaj zaseban list s rješenjima i bodovanjem. Ukupno 16 bodova po grupi. Na kraju priloži tablicu pretvorbe bodova u ocjene.
+
+Format: isporuči kao Word dokument (.docx) koji ću po potrebi dorađivati i sam izvesti u PDF. Postavi prijelome stranica tako da svaka grupa i svaki list s rješenjima počinje na novoj stranici.
+
+Print-zahtjevi (obavezno): crno-bijelo, bez obojenih ili tamnih pozadina i sjenčanja u tablicama (nemam printer u boji i štedim toner). Tekst crn na bijeloj podlozi. Elemente razlikuj okvirima, podebljanjem i razmacima, ne bojom. Ostavi prazne linije/prostor za upisivanje odgovora. A4 format.</pre>
+      </div>
+
+      <!-- Grupa D -->
+      <div style="display:flex; align-items:center; gap:10px; margin:14px 0 10px;">
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+        <span style="font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap; font-family:'Consolas',monospace; letter-spacing:1px; background:var(--card); padding:3px 10px; border-radius:20px; border:1px solid var(--line);">NADOGRADNJA — Grupa D (učenici s teškoćama)</span>
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Dodaj i grupu D prilagođenu učenicima s teškoćama: ista tema, kraći zadaci, jednostavniji jezik, bez proračuna, ukupno 10 bodova, sa zasebnom tablicom ocjena.</pre>
+      </div>
+      <div class="warn">Provjerite proračune — modeli znaju pogriješiti u brojčanim izračunima.</div>
+    </div>
+
+    <!-- Priprema -->
+    <div class="card">
+      <div class="item-title">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        <h3>Priprema za nastavni sat</h3>
+      </div>
+      <div class="meta">
+        <div class="row"><span class="lbl">Što je</span><span class="val">Cjelovita priprema s ishodima, tijekom sata i diferencijacijom.</span></div>
+        <div class="row"><span class="lbl">Čemu služi</span><span class="val">Skraćivanje pripreme uz zadržavanje strukture i kvalitete.</span></div>
+        <div class="row"><span class="lbl">Alat</span><span class="val"><span class="tag">ChatGPT</span> &nbsp;<span class="tag">Gemini</span></span></div>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Ti si nastavnik strojarstva s iskustvom u izradi priprema za nastavni sat.
+Napravi pripremu za sat u trajanju od 45 minuta. Temu i razred upisujem ja.
+
+Strukturiraj je ovako:
+- 2–3 mjerljiva ishoda učenja
+- uvodni dio s motivacijom (5 min)
+- glavni dio s aktivnostima i metodama rada (30 min)
+- završni dio s provjerom razumijevanja (10 min)
+- prijedlog domaće zadaće
+- napomena za diferencijaciju (brži i sporiji učenici)
+
+Predloži i jednu praktičnu demonstraciju iz radionice kojom se tema povezuje sa stvarnim radom u struci.</pre>
+      </div>
+    </div>
+
+    <!-- Kurikul -->
+    <div class="card">
+      <div class="item-title">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>
+        <h3>Godišnji plan i razrada kurikula</h3>
+      </div>
+      <div class="meta">
+        <div class="row"><span class="lbl">Što je</span><span class="val">Razrada nastavne cjeline u tablicu tema s ishodima i korelacijama.</span></div>
+        <div class="row"><span class="lbl">Čemu služi</span><span class="val">Brza izrada godišnjeg izvedbenog plana usklađenog s kurikulom.</span></div>
+        <div class="row"><span class="lbl">Alat</span><span class="val"><span class="tag">ChatGPT</span> &nbsp;<span class="tag">Claude</span></span></div>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Pomozi mi razraditi nastavnu cjelinu u godišnji izvedbeni plan. Naziv cjeline, broj sati i razred upisujem ja.
+
+Vrati tablicu u kojoj svaki redak sadrži:
+- redni broj i naziv teme
+- broj sati
+- 1–2 ishoda učenja po temi
+- prijedlog metode rada
+- moguću korelaciju s drugim predmetom
+
+Teme poredaj logično, od osnovnih prema složenijima.</pre>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>U privitku je kurikul predmeta. Uskladi godišnji plan s njim i za svaku temu označi koje ishode iz kurikula pokriva.</pre>
+      </div>
+    </div>
+
+    <!-- Projekt -->
+    <div class="card">
+      <div class="item-title">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg></span>
+        <h3>ChatGPT projekt — trajni asistent</h3>
+      </div>
+      <div class="meta">
+        <div class="row"><span class="lbl">Što je</span><span class="val">Radni prostor u kojem AI pamti vaša pravila i priložene dokumente.</span></div>
+        <div class="row"><span class="lbl">Čemu služi</span><span class="val">Dosljedni rezultati bez ponovnog objašnjavanja pravila pri svakom upitu.</span></div>
+        <div class="row"><span class="lbl">Alat</span><span class="val"><span class="tag">ChatGPT</span> &nbsp;(Projekti)</span></div>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Ovo je projekt „Asistent za nastavu strojarstva“.
+Ja sam nastavnik strojarske grupe predmeta u srednjoj školi.
+
+Pravila:
+- jezik je hrvatski, ton stručan ali primjeren učenicima
+- pridržavaj se priložene rubrike i kurikula
+- kad sastavljaš test, uvijek dodaj rješenja i bodovanje
+- nikada ne tražiš ni ne navodiš osobne podatke učenika
+
+Kad napišem „TEST: [tema]“ složi provjeru prema mojim pravilima.
+Kad napišem „PRIPREMA: [tema]“ složi pripremu za sat od 45 minuta.</pre>
+      </div>
+    </div>
+
+    <!-- Slika s oznakama -->
+    <div class="card">
+      <div class="item-title">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+        <h3>Tehnički crtež s oznakama</h3>
+      </div>
+      <div class="meta">
+        <div class="row"><span class="lbl">Što je</span><span class="val">Generirani crtež sklopa u stilu tehničkog nacrta, s ispisanim oznakama dijelova.</span></div>
+        <div class="row"><span class="lbl">Čemu služi</span><span class="val">Brza osnova za nastavni materijal i vježbe prepoznavanja dijelova.</span></div>
+        <div class="row"><span class="lbl">Alat</span><span class="val"><span class="tag">Microsoft Copilot</span> &nbsp;<span class="tag">Ideogram</span></span></div>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>A technical, exploded-view drawing of a basic hydraulic cylinder assembly. Style: black ink line art on a clean white background, patent drawing style. Thin lines with small arrows pointing precisely to each component. Clear, legible English labels: 'CYLINDER BARREL', 'PISTON', 'PISTON ROD', 'ROD END', 'PORT', 'TIE ROD', 'CLEVIS'. Labels arranged neatly around the assembly, no overlap.</pre>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:10px; margin:18px 0 10px;">
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+        <span style="font-size:13px; font-weight:700; color:var(--muted); white-space:nowrap; font-family:'Consolas',monospace; letter-spacing:1px;">VARIJANTA ZA UČENIČKU VJEŽBU</span>
+        <div style="flex:1; height:1px; background:var(--line);"></div>
+      </div>
+      <div style="background:#FFF8EC; border:1px solid #F0D080; border-radius:8px; padding:10px 14px; font-size:13.5px; color:#7A5C00; margin-bottom:10px;">
+        <strong>Sličan prompt, ali s praznim kućicama</strong> — umjesto ispisanih naziva, svaka strelica završava u praznom pravokutniku koji učenik sam ispunjava. Idealno za provjeru znanja ili vježbu prepoznavanja dijelova.
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Generate an image now. Do not describe it — create the actual picture.
+A technical exploded-view drawing of a basic hydraulic cylinder assembly. Black ink line art on a clean white background, patent drawing style. Thin lines with small arrows pointing precisely to each component, and each arrow ends at a small empty rectangular box with a thin border. The seven components are the cylinder barrel, piston, piston rod, rod end, port, tie rod and clevis, each marked with its own box. Keep every box completely blank inside, with no writing, no letters and no numbers — the boxes are placeholders for handwritten labels. Boxes evenly spaced around the assembly, no overlap.</pre>
+      </div>
+      <p class="note-en">Ova varijanta generira isti crtež bez ispisanih naziva — svaka strelica vodi do prazne kućice koju učenik vlastoručno ispuni. Ispišite ili pošaljite sliku učenicima kao radni listić. Nazive dijelova i naziv sklopa zamijenite vlastitim sadržajem.</p>
+    </div>
+
+    <!-- Claude Code -->
+    <div class="card">
+      <div class="item-title">
+        <span class="pic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></span>
+        <h3>Claude Code — analiza koda i izrada testa</h3>
+      </div>
+      <div class="meta">
+        <div class="row"><span class="lbl">Što je</span><span class="val">Rad u terminalu: analiza programskog koda i izrada dokumenata u datoteku.</span></div>
+        <div class="row"><span class="lbl">Čemu služi</span><span class="val">Skupna provjera učeničkih kodova i izrada testa u HTML-u spremnog za ispis u PDF.</span></div>
+        <div class="row"><span class="lbl">Alat</span><span class="val"><span class="tag">Claude Code</span> &nbsp;(rad u terminalu)</span></div>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Analiziraj ovu datoteku s CNC G-kodom. Potraži uobičajene programske nepravilnosti: sintaktičke pogreške, nedostatak završne naredbe (npr. M30) ili nedefinirane parametre brzine (vrijednosti F i S). Izradi pregledan izvještaj u Markdownu s isječcima koda koji označavaju svaku pogrešku i objašnjavaju njezinu logičku posljedicu. Izvještaj napiši na hrvatskom.</pre>
+      </div>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Izradi test od 10 pitanja na temu koju ću zadati. Rezultat vrati kao jednu samostalnu HTML datoteku s ugrađenim CSS-om: čista bezserifna tipografija, margine 20 mm, obrubi tablice za bodovanje, zaglavlje s poljima za ime učenika i datum te crte za odgovore. Na dnu dodaj rješenja. Sve napiši na hrvatskom.</pre>
+      </div>
+      <p class="note-en">Dobiveni HTML otvorite u pregledniku i spremite kao PDF (Ctrl + P → Spremi kao PDF). Isto se može izvesti i besplatno na <span class="mono">claude.ai</span>: zalijepite kod u uređivač teksta, spremite kao <span class="mono">.html</span> i otvorite u pregledniku.</p>
+      <div style="margin-top:14px; background:var(--mintl); border:1px solid #CDE7E2; border-radius:10px; padding:14px 16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <svg style="flex:none; color:var(--teal-d);" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <div style="flex:1; min-width:180px;">
+          <strong style="color:var(--navy);">Demo primjer — CNC G-kod analiza</strong>
+          <p style="margin:3px 0 0; font-size:13.5px; color:var(--muted);">Najlakše kroz Claude Code (terminal) — no isti prompt radi i na ChatGPT ili claude.ai bez instalacije.</p>
+        </div>
+        <a href="radionica_cnc_ai_demo.html" style="display:inline-flex; align-items:center; gap:8px; background:var(--teal); color:#fff; text-decoration:none; padding:10px 18px; border-radius:8px; font-weight:700; font-size:14px; white-space:nowrap; box-shadow:0 2px 8px rgba(14,124,134,.3); transition:background .15s;">
+          Otvori demo
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== NAPREDNE TEHNIKE ===================== -->
+<section id="napredno" style="background:var(--card); border-top:1px solid var(--line); border-bottom:1px solid var(--line);">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg></span>
+      <h2>Napredne tehnike — „ne odgovaraj odmah“</h2>
+    </div>
+    <p class="sec-sub">Umjesto izravnog odgovora, model se vodi kroz proces: prvo osmisli pristup, postavi pitanja ili razmotri više perspektiva. Isti se obrazac primjenjuje i u radu s učenicima.</p>
+
+    <div class="card">
+      <span class="tag">Osmisli pristup, pa odgovori</span>
+      <h3 style="font-size:18px; margin:10px 0 4px;">Odluka o načinu vrednovanja cjeline</h3>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Iskusan si stručnjak za vrednovanje u strukovnom obrazovanju. Tvoj zadatak nije odmah odgovoriti, nego prvo osmisliti pristup analizi, a zatim dati konačan odgovor.
+
+1. Razmisli što sve utječe na odluku hoću li cjelinu zaključiti pisanim testom ili projektnim zadatkom (broj učenika, raspoloživo vrijeme, oprema, razina grupe, što želim izmjeriti, sklonost prepisivanju).
+2. Usporedi pisani test i projektni zadatak: koliko me košta jedno i drugo (priprema i ispravljanje), što svaki bolje mjeri, prednosti, mane i rizici.
+3. Uključi moje podatke: 2. razred, 24 učenika, 3 školska sata za provjeru, dostupna računalna učionica, prosječna grupa.
+4. Na kraju daj jasan odgovor: što je trenutno bolja opcija i zašto, te u kojim bi situacijama druga opcija bila bolja.
+
+Odgovori jasno i konkretno.</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Prvo me ispitaj</span>
+      <h3 style="font-size:18px; margin:10px 0 4px;">Uvođenje projektne nastave</h3>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Iskusan si savjetnik za profesionalni razvoj nastavnika. Tvoj zadatak nije odmah dati odgovor. Prvo mi postavi nekoliko preciznih pitanja kako bi razumio: moj predmet i razrede, koliko vremena tjedno mogu ulagati u pripremu, razinu i motivaciju učenika, moj cilj i moju toleranciju na početni nered i neizvjesnost rezultata.
+
+Nakon mojih odgovora: analiziraj ih, procijeni ima li uvođenje projektne nastave smisla za mene, navedi rizike i što gubim, predloži jednostavnije alternative ako postoje i daj jasan zaključak (DA / NE / UVJETNO — uz obrazloženje).</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Tri perspektive</span>
+      <h3 style="font-size:18px; margin:10px 0 4px;">Prijava školskog projekta</h3>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Razmišljaj iz tri perspektive — tri osobe koje odlučuju hoće li odobriti moj prijedlog školskog projekta.
+
+Prvo objasni kako razmišlja svaka osoba: (1) ravnatelj (izvedivost, trošak, rizik), (2) pedagog ili stručni suradnik (pedagoška vrijednost i dobrobit učenika), (3) član povjerenstva natječaja ili osnivača (ishodi i vidljivost škole). Za svaku navedi ključne kriterije, što je impresionira i što je razlog za odbijanje.
+
+Zatim napiši uvjerljiv prijedlog (180–260 riječi) iz perspektive nastavnika: pokaži sposobnost provedbe (rokovi, rezultati), način razmišljanja i osobne kvalitete; uključi jedan kratak primjer (izazov → postupak → rezultat) i objasni zašto je projekt logičan sljedeći korak te kako koristi učenicima i školi. Ton neka bude profesionalan i prirodan, bez praznih fraza.
+
+Na kraju dodatno doradi tekst tako da bude uvjerljiv za sve tri osobe.</pre>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="tag">Skriveni rizici uloge</span>
+      <h3 style="font-size:18px; margin:10px 0 4px;">Preuzimanje uloge voditelja stručnog aktiva</h3>
+      <div class="prompt">
+        <button class="copy" onclick="copyPrompt(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Kopiraj</button>
+<pre>Razmišljam preuzeti ulogu voditelja školskog stručnog aktiva. Istakni potencijalne izazove, rizike i manje očite obveze: moguće konflikte s kolegama, razinu odgovornosti, vremenski angažman (sastanci, administracija, izvještaji) i utjecaj na odnose s kolegama i upravom. Obuhvati i aspekte koji se često podcjenjuju. Navedi na koje se situacije trebam pripremiti unaprijed i koje su negativne strane. Na kraju mi pomozi procijeniti je li ova uloga dobra odluka za mene.</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SIGURNOST ===================== -->
+<section id="sigurnost">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+      <h2>Sigurnost i odgovorno korištenje</h2>
+    </div>
+    <p class="sec-sub">Tri stupa: privatnost, točnost i odgovornost.</p>
+    <div class="card">
+      <ul class="sec-list">
+        <li><b>Anonimizirajte radove.</b> Fizički uklonite osobne podatke učenika; zacrnjivanje nije dovoljno jer alat može pročitati skriveni tekst.</li>
+        <li><b>Ne unosite osjetljive podatke</b> (OIB, kontakte, podatke o zdravlju ili obitelji).</li>
+        <li><b>Ljudska revizija je obavezna.</b> AI predlaže, nastavnik odlučuje — osobito kod ocjenjivanja.</li>
+        <li><b>Provjeravajte činjenice i proračune.</b> Korisni dodatni upiti: „Na temelju čega to tvrdiš? Navedi izvore.“ · „Što bi moglo biti pogrešno u ovom odgovoru?“ · „Koliko si siguran u ovu informaciju na skali od 1 do 10?“</li>
+        <li><b>Uključite privatne postavke.</b> Isključite treniranje na vašim razgovorima i ciljane oglase; povremeno brišite povijest razgovora.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Materijali s radionice o umjetnoj inteligenciji u nastavi.</div>
+    <div><b>AI radi rutinski dio — provjera i odluka ostaju na nastavniku.</b></div>
+  </div>
+</footer>
+
+<script>
+  function copyPrompt(btn){
+    var pre = btn.parentElement.querySelector('pre');
+    var text = pre.innerText;
+    var done = function(){
+      var orig = btn.innerHTML;
+      btn.classList.add('done');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Kopirano!';
+      setTimeout(function(){ btn.classList.remove('done'); btn.innerHTML = orig; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(text, done); });
+    } else { fallback(text, done); }
+  }
+  function fallback(text, done){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  // staggered reveal
+  document.querySelectorAll('section .card, .sec-head, .hero .reveal').forEach(function(el,i){
+    el.classList.add('reveal'); el.style.animationDelay = (Math.min(i,6)*0.05)+'s';
+  });
+</script>
+</body>
+</html>

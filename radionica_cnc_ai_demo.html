@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNC tokarenje × AI — radionička stanica</title>
+<style>
+  :root{
+    --navy:#0e1b2a;
+    --navy-2:#13263a;
+    --panel:#16293d;
+    --panel-2:#1b3147;
+    --line:#27445f;
+    --teal:#2dd4bf;
+    --mint:#9af2dd;
+    --teal-dim:#1c8a7e;
+    --ink:#e8f1f8;
+    --ink-dim:#9fb6c9;
+    --amber:#f4b860;
+    --red:#ff8a7a;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #14304a 0%, transparent 60%),
+      linear-gradient(180deg, var(--navy) 0%, #0a141f 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:18px;
+    line-height:1.55;
+    min-height:100vh;
+    padding:32px 20px 80px;
+  }
+  .wrap{max-width:980px;margin:0 auto;}
+  .grid-tex{position:fixed;inset:0;pointer-events:none;opacity:.05;
+    background-image:linear-gradient(var(--teal) 1px,transparent 1px),linear-gradient(90deg,var(--teal) 1px,transparent 1px);
+    background-size:42px 42px;z-index:0;}
+  .wrap>*{position:relative;z-index:1;}
+
+  header{border-bottom:2px solid var(--line);padding-bottom:22px;margin-bottom:30px;
+    animation:fade .6s ease both;}
+  .kicker{font-family:var(--mono);font-size:13px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--teal);display:flex;align-items:center;gap:10px;}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px var(--teal);
+    animation:pulse 2s infinite;}
+  h1{font-family:var(--mono);font-weight:700;font-size:34px;line-height:1.15;margin:14px 0 8px;letter-spacing:-.01em;}
+  .sub{color:var(--ink-dim);font-size:17px;max-width:62ch;}
+
+  .panel{background:linear-gradient(180deg,var(--panel) 0%,var(--navy-2) 100%);
+    border:1px solid var(--line);border-radius:14px;padding:26px 26px;margin-bottom:24px;
+    box-shadow:0 18px 40px rgba(0,0,0,.28);animation:fade .6s ease both;}
+  .panel .ptag{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--teal-dim);
+    display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .ptag .num{display:inline-grid;place-items:center;width:26px;height:26px;border:1px solid var(--teal-dim);
+    border-radius:6px;color:var(--mint);font-weight:700;}
+  h2{font-size:22px;margin:0 0 6px;font-weight:650;}
+
+  pre{background:#0a1622;border:1px solid var(--line);border-radius:10px;padding:18px 18px;overflow:auto;
+    font-family:var(--mono);font-size:15.5px;line-height:1.6;color:#cfe8e2;margin:14px 0 0;}
+  .prompt-box{background:#0a1622;border:1px solid var(--line);border-left:3px solid var(--teal);
+    border-radius:10px;padding:18px 20px;font-size:16px;color:#dbe9f2;margin-top:6px;}
+  .prompt-box ol{margin:10px 0 0;padding-left:22px;}
+  .prompt-box li{margin:7px 0;}
+  .prompt-box .lead{color:var(--ink-dim);}
+  code{font-family:var(--mono);background:#0d2030;padding:1px 6px;border-radius:4px;color:var(--mint);font-size:.92em;}
+
+  .btnrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;}
+  button{font-family:var(--mono);font-size:14px;letter-spacing:.04em;cursor:pointer;border-radius:9px;
+    padding:12px 18px;border:1px solid var(--teal-dim);background:transparent;color:var(--mint);
+    transition:all .15s ease;}
+  button:hover{background:var(--teal-dim);color:#04201c;transform:translateY(-1px);}
+  button.primary{background:var(--teal);border-color:var(--teal);color:#04201c;font-weight:700;}
+  button.primary:hover{background:var(--mint);}
+  button.ok{background:#1c8a7e;border-color:#1c8a7e;color:#eafff9;}
+
+  .steps{counter-reset:s;list-style:none;padding:0;margin:8px 0 0;}
+  .steps li{counter-increment:s;position:relative;padding:12px 0 12px 52px;border-bottom:1px dashed var(--line);}
+  .steps li:last-child{border-bottom:none;}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:34px;height:34px;
+    display:grid;place-items:center;border-radius:8px;background:var(--panel-2);border:1px solid var(--teal-dim);
+    color:var(--mint);font-family:var(--mono);font-weight:700;}
+
+  .key{display:none;margin-top:18px;animation:fade .4s ease both;}
+  .key.show{display:block;}
+  .finding{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);}
+  .finding:last-child{border-bottom:none;}
+  .badge{flex:none;font-family:var(--mono);font-weight:700;font-size:13px;width:30px;height:30px;border-radius:50%;
+    display:grid;place-items:center;background:#3a1f1c;color:var(--red);border:1px solid var(--red);}
+  .finding .ttl{font-weight:650;color:var(--mint);}
+  .finding .ttl code{color:var(--amber);background:#241a0d;}
+  .finding p{margin:4px 0 0;color:var(--ink-dim);font-size:16px;}
+  .reveal-note{color:var(--ink-dim);font-size:15px;margin-top:8px;}
+
+  table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15.5px;}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal-dim);}
+  td:first-child{color:var(--mint);}
+
+  .caveat{border-left:3px solid var(--amber);background:linear-gradient(180deg,#231d10 0%,#1a1609 100%);
+    border-radius:0 12px 12px 0;}
+  .caveat .ptag{color:var(--amber);}
+  .caveat .num{border-color:var(--amber);color:var(--amber);}
+
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--teal);color:#04201c;font-family:var(--mono);font-weight:700;font-size:14px;
+    padding:12px 22px;border-radius:10px;opacity:0;pointer-events:none;transition:all .25s ease;z-index:50;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  footer{margin-top:40px;text-align:center;color:var(--ink-dim);font-family:var(--mono);font-size:12px;
+    letter-spacing:.1em;}
+
+  @keyframes fade{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  @media(max-width:640px){
+    body{font-size:16px;}
+    h1{font-size:26px;}
+    .panel{padding:20px 16px;}
+  }
+</style>
+</head>
+<body>
+<div class="grid-tex"></div>
+<div class="wrap">
+
+  <header>
+    <div class="kicker"><span class="dot"></span>RADIONIČKA STANICA · CNC TOKARENJE × AI</div>
+    <h1>Analiza G-koda pomoću AI-a</h1>
+    <p class="sub">Skinite testni program, kopirajte prompt u besplatni ChatGPT i usporedite rezultat
+    s ključem. Sve radi i bez interneta nakon što je stranica učitana — osim, naravno, samog ChatGPT-a.</p>
+  </header>
+
+  <!-- 1. G-KOD -->
+  <section class="panel">
+    <div class="ptag"><span class="num">1</span> TESTNI PROGRAM — VANJSKO UZDUŽNO TOKARENJE</div>
+    <h2>Program s ugrađenim nedostacima</h2>
+    <p class="sub">Sipka Ø50 → tokari na Ø45 (L=40), zatim rame do Ø30. U program je namjerno ugrađeno 5 stvari.</p>
+    <pre id="gcode"></pre>
+    <div class="btnrow">
+      <button class="primary" onclick="downloadGcode()">⬇ Preuzmi .nc datoteku</button>
+      <button onclick="copyEl('gcode','Kod kopiran')">⧉ Kopiraj kod</button>
+    </div>
+  </section>
+
+  <!-- 2. PROMPT -->
+  <section class="panel">
+    <div class="ptag"><span class="num">2</span> PROMPT — RAZINA ANALIZE ("dobar")</div>
+    <h2>Zalijepi ovo zajedno s kodom</h2>
+    <div class="prompt-box" id="prompt">
+      <span class="lead">Ti si nastavnik CNC tokarenja. Analiziraj priloženi G-kod za tokarenje na razini srednje
+      strukovne škole i napiši izvještaj u Markdownu, na hrvatskom, ovim redoslijedom:</span>
+      <ol>
+        <li><b>Adrese i blokovi</b> — objasni ulogu svake korištene adrese (G, M, X, Z, S, F, T) i što predstavlja pojedini blok.</li>
+        <li><b>Podjela G-funkcija</b> — razvrstaj sve G-funkcije iz programa u tablicu na <i>modalne</i> i <i>blok-aktivne (jednokratne)</i> i obrazloži.</li>
+        <li><b>Značaj funkcija na primjeru</b> — objasni što konkretno radi svaka G i M funkcija baš u ovom programu.</li>
+        <li><b>Pogreške i ispravak</b> — pronađi pogreške u formatu zadavanja i nelogičnosti, za svaku priloži isječak koda, objasni posljedicu, te ispiši ispravljenu verziju cijelog programa.</li>
+      </ol>
+      <span class="lead">Za svaki nalaz koristi isječke koda. Ne izmišljaj funkcije kojih nema u programu.</span>
+    </div>
+    <div class="btnrow">
+      <button class="primary" onclick="copyPrompt()">⧉ Kopiraj prompt</button>
+    </div>
+  </section>
+
+  <!-- 3. TIJEK -->
+  <section class="panel">
+    <div class="ptag"><span class="num">3</span> TIJEK RADA</div>
+    <h2>Četiri koraka</h2>
+    <ul class="steps">
+      <li>Kopiraj prompt (gumb gore) i otvori besplatni <b>ChatGPT</b>.</li>
+      <li>Zalijepi prompt, pa ispod njega zalijepi G-kod (ili priloži .nc datoteku).</li>
+      <li>Pošalji i pričekaj izvještaj u Markdownu.</li>
+      <li>Usporedi s ključem ispod — koliko je nalaza AI pogodio?</li>
+    </ul>
+  </section>
+
+  <!-- 4. KLJUC -->
+  <section class="panel">
+    <div class="ptag"><span class="num">4</span> KLJUČ — ŠTO AI MORA NAĆI</div>
+    <h2>Prvo pokušajte sami, pa otkrijte</h2>
+    <p class="reveal-note">Pogledajte kod i pokušajte uočiti nedostatke prije nego otkrijete ključ. Tako je zanimljivije.</p>
+    <div class="btnrow">
+      <button class="primary" id="revealBtn" onclick="toggleKey()">👁 Otkrij ključ</button>
+    </div>
+    <div class="key" id="keyBox">
+      <div class="finding"><span class="badge">1</span><div>
+        <div class="ttl">Nema posmaka <code>F</code></div>
+        <p>Uključen je <code>G95</code> (posmak po okretaju), ali F vrijednost nigdje nije zadana — <code>G01 Z-40.0</code> reže bez definiranog posmaka.</p></div></div>
+      <div class="finding"><span class="badge">2</span><div>
+        <div class="ttl">Format/sintaksa: <code>X3O.0</code></div>
+        <p>Zadnji znak je slovo <b>O</b>, a ne nula <b>0</b>. Vizualno gotovo nevidljiva pogreška u ispisu formata.</p></div></div>
+      <div class="finding"><span class="badge">3</span><div>
+        <div class="ttl"><code>G96 S180</code> bez <code>G50</code> ograničenja okretaja</div>
+        <p>Konstantna brzina rezanja bez gornje granice broja okretaja. Traži razumijevanje funkcije, ne samo čitanje koda.</p></div></div>
+      <div class="finding"><span class="badge">4</span><div>
+        <div class="ttl"><code>M08</code> bez <code>M09</code></div>
+        <p>Rashladno sredstvo se uključi, ali se nikad ne isključi. (Veže se na M funkcije.)</p></div></div>
+      <div class="finding"><span class="badge">5</span><div>
+        <div class="ttl">Nema <code>M30</code></div>
+        <p>Program nema završnu naredbu.</p></div></div>
+      <p class="reveal-note" style="margin-top:14px;">Bonus (podjela G-funkcija): <code>G28</code> je <b>blok-aktivna (jednokratna)</b>,
+      a <code>G00, G01, G90, G95, G96, G54</code> su <b>modalne</b>.</p>
+    </div>
+  </section>
+
+  <!-- 5. ISHODI -->
+  <section class="panel">
+    <div class="ptag"><span class="num">5</span> VEZA SA SK-om · razina "dobar"</div>
+    <h2>Što AI radi ↔ ishod učenja</h2>
+    <table>
+      <thead><tr><th>Što AI radi</th><th>Ishod ("dobar")</th></tr></thead>
+      <tbody>
+        <tr><td>Objašnjava ulogu adresa i blokova</td><td>analizirati značaj pojedine adrese te ulogu blokova</td></tr>
+        <tr><td>Razvrstava G-funkcije (G28 vs modalne)</td><td>analizirati podjelu G funkcija na modalne i blok aktivne</td></tr>
+        <tr><td>Objašnjava značaj svake G/M funkcije na primjeru</td><td>analizirati značaj pojedine G i M funkcije na primjeru</td></tr>
+        <tr><td>Nalazi i ispravlja F, X3O.0, M09, M30</td><td>ispraviti pogreške kod ispisa formata uz ispravljanje unutar programa</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 6. CAVEAT -->
+  <section class="panel caveat">
+    <div class="ptag"><span class="num">!</span> ADVERSARIAL MOMENT — IZVUCITE IZ TOGA POUKU</div>
+    <h2>G-kod nije univerzalan</h2>
+    <p class="sub" style="max-width:none;">Fanuc, Siemens i Heidenhain se razlikuju — npr. <code>G90</code> na nekim Fanuc
+    tokarilicama nije "apsolutno" nego ciklus tokarenja. AI zna samouvjereno tvrditi jedan "točan" dijalekt.
+    To nije greška demonstracije nego pouka: dodajte u prompt <code>"program je za Fanuc upravljačku jedinicu"</code>
+    i pogledajte kako se odgovor promijeni. AI je odličan asistent — ali zadnju riječ ima struka u prostoriji.</p>
+  </section>
+
+  <footer>RADIONICA · AI U SVAKODNEVNOM RADU NASTAVNIKA STRUKOVNIH PREDMETA</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  var GCODE =
+"%\n" +
+"O2001 (DEMO - VANJSKO UZDUZNO TOKARENJE)\n" +
+"(MATERIJAL: C45, SIPKA PROMJERA 50)\n" +
+"(ALAT T0101 - NOZ ZA VANJSKO GRUBO TOKARENJE)\n" +
+"\n" +
+"G21 G90 G95\n" +
+"G54\n" +
+"G28 U0 W0\n" +
+"T0101\n" +
+"G96 S180 M03\n" +
+"M08\n" +
+"G00 X52.0 Z2.0\n" +
+"G00 X45.0\n" +
+"G01 Z-40.0\n" +
+"G01 X3O.0\n" +
+"G00 X100.0 Z100.0\n" +
+"M05\n";
+
+  document.getElementById('gcode').textContent = GCODE;
+
+  var PROMPT =
+"Ti si nastavnik CNC tokarenja. Analiziraj priloženi G-kod za tokarenje na razini srednje strukovne škole i napiši izvještaj u Markdownu, na hrvatskom, ovim redoslijedom:\n\n" +
+"1. Adrese i blokovi — objasni ulogu svake korištene adrese (G, M, X, Z, S, F, T) i što predstavlja pojedini blok programa.\n" +
+"2. Podjela G-funkcija — razvrstaj sve G-funkcije iz programa u tablicu na modalne i blok-aktivne (jednokratne) i kratko obrazloži zašto.\n" +
+"3. Značaj funkcija na primjeru — objasni što konkretno radi svaka G i M funkcija baš u ovom programu.\n" +
+"4. Pogreške i ispravak — pronađi pogreške u formatu zadavanja i nelogičnosti, za svaku priloži isječak koda, objasni posljedicu, te na kraju ispiši ispravljenu verziju cijelog programa.\n\n" +
+"Za svaki nalaz koristi isječke koda. Ne izmišljaj funkcije kojih nema u programu.";
+
+  function toast(msg){
+    var t=document.getElementById('toast');
+    t.textContent=msg; t.classList.add('show');
+    clearTimeout(window._tt); window._tt=setTimeout(function(){t.classList.remove('show');},1600);
+  }
+
+  function copyText(txt,msg){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast(msg);},function(){fallbackCopy(txt,msg);});
+    } else { fallbackCopy(txt,msg); }
+  }
+  function fallbackCopy(txt,msg){
+    var ta=document.createElement('textarea'); ta.value=txt;
+    ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try{ document.execCommand('copy'); toast(msg);}catch(e){ toast('Kopiranje nije uspjelo'); }
+    document.body.removeChild(ta);
+  }
+  function copyEl(id,msg){ copyText(document.getElementById(id).textContent, msg); }
+  function copyPrompt(){ copyText(PROMPT,'Prompt kopiran'); }
+
+  function downloadGcode(){
+    var blob=new Blob([GCODE],{type:'text/plain'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download='demo_tokarenje_s_greskama.nc';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(url);},800);
+    toast('Datoteka preuzeta');
+  }
+
+  function toggleKey(){
+    var k=document.getElementById('keyBox');
+    var b=document.getElementById('revealBtn');
+    if(k.classList.contains('show')){ k.classList.remove('show'); b.textContent='👁 Otkrij ključ'; b.classList.remove('ok'); }
+    else { k.classList.add('show'); b.textContent='✓ Ključ otkriven — sakrij'; b.classList.add('ok'); }
+  }
+</script>
+</body>
+</html>
